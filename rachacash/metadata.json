@@ -1,0 +1,6 @@
+{
+  "name": "RachaCash",
+  "description": "Cuenta tus días sin malos hábitos y mira en tiempo real cuánto dinero en Pesos Chilenos (CLP) llevas ahorrado.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

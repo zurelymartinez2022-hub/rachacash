@@ -1,0 +1,254 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function parentCounterExists(userId, counterId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/counters/$(counterId));
+    }
+
+    function isParentCounterOwner(userId, counterId) {
+      return get(/databases/$(database)/documents/users/$(userId)/counters/$(counterId)).data.ownerId == request.auth.uid;
+    }
+
+    // ---- Validation Blueprints (verbatim from firebase-blueprint.json) ----
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'themeMode',
+          'themeStyle',
+          'isPro',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'themeMode',
+          'themeStyle',
+          'isPro',
+          'proActivatedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() <= 100
+        && data.themeMode is string && data.themeMode.size() <= 10 && data.themeMode in ['dark', 'light']
+        && data.themeStyle is string && data.themeStyle.size() <= 16 && data.themeStyle in ['standard', 'gold', 'cyber']
+        && data.isPro is bool
+        && (!('proActivatedAt' in data) || (data.proActivatedAt is string && data.proActivatedAt.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHabitCounter(data) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'name',
+          'presetKey',
+          'weeklySpendCLP',
+          'startedAt',
+          'bestStreakMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'name',
+          'presetKey',
+          'weeklySpendCLP',
+          'startedAt',
+          'bestStreakMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.presetKey is string && data.presetKey.size() <= 20
+        && data.presetKey in ['delivery', 'cigarros', 'alcohol', 'cafe', 'compras', 'apuestas', 'custom']
+        && data.weeklySpendCLP is number && data.weeklySpendCLP >= 500 && data.weeklySpendCLP <= 50000000
+        && data.startedAt is string && data.startedAt.size() >= 10 && data.startedAt.size() <= 64
+        && data.bestStreakMs is number && data.bestStreakMs >= 0 && data.bestStreakMs <= 10000000000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRelapseRecord(data) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'counterId',
+          'habitName',
+          'startedAt',
+          'endedAt',
+          'durationMs',
+          'savedCLP',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'counterId',
+          'habitName',
+          'startedAt',
+          'endedAt',
+          'durationMs',
+          'savedCLP',
+          'note',
+          'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.counterId)
+        && data.habitName is string && data.habitName.size() >= 1 && data.habitName.size() <= 60
+        && data.startedAt is string && data.startedAt.size() >= 10 && data.startedAt.size() <= 64
+        && data.endedAt is string && data.endedAt.size() >= 10 && data.endedAt.size() <= 64
+        && data.durationMs is number && data.durationMs >= 0 && data.durationMs <= 10000000000000
+        && data.savedCLP is number && data.savedCLP >= 0 && data.savedCLP <= 10000000000
+        && (!('note' in data) || (data.note is string && data.note.size() <= 120))
+        && data.createdAt is timestamp;
+    }
+
+    // ---- Private User Profile (contains PII email) ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update theme/display preferences
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'themeMode', 'themeStyle', 'updatedAt'])
+          ||
+          // Action: Update Pro status & timestamp
+          incoming().diff(existing()).affectedKeys().hasOnly(['isPro', 'proActivatedAt', 'themeStyle', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(userId) && isVerified() && isOwner(userId);
+
+      // ---- User Habit Counters ----
+      match /counters/{counterId} {
+        allow get: if isValidId(userId) && isValidId(counterId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(counterId)
+          && isVerified()
+          && isOwner(userId)
+          && isValidHabitCounter(incoming())
+          && incoming().id == counterId
+          && incoming().ownerId == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isValidId(userId)
+          && isValidId(counterId)
+          && isVerified()
+          && isOwner(userId)
+          && isValidHabitCounter(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Edit habit details
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'presetKey', 'weeklySpendCLP', 'startedAt', 'updatedAt'])
+            ||
+            // Action: Relapse reset and record best streak
+            incoming().diff(existing()).affectedKeys().hasOnly(['startedAt', 'bestStreakMs', 'updatedAt'])
+          );
+
+        allow delete: if isValidId(userId) && isValidId(counterId) && isVerified() && isOwner(userId);
+
+        // ---- Relapse History Subcollection (Master Gate on parent counter) ----
+        match /relapses/{relapseId} {
+          allow get: if isValidId(userId)
+            && isValidId(counterId)
+            && isValidId(relapseId)
+            && isOwner(userId)
+            && parentCounterExists(userId, counterId)
+            && isParentCounterOwner(userId, counterId);
+
+          allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+          allow create: if isValidId(userId)
+            && isValidId(counterId)
+            && isValidId(relapseId)
+            && isVerified()
+            && isOwner(userId)
+            && isValidRelapseRecord(incoming())
+            && incoming().id == relapseId
+            && incoming().ownerId == userId
+            && incoming().counterId == counterId
+            && incoming().createdAt == request.time
+            && parentCounterExists(userId, counterId)
+            && isParentCounterOwner(userId, counterId);
+
+          allow update: if false;
+
+          allow delete: if isValidId(userId)
+            && isValidId(counterId)
+            && isValidId(relapseId)
+            && isVerified()
+            && isOwner(userId)
+            && parentCounterExists(userId, counterId)
+            && isParentCounterOwner(userId, counterId);
+        }
+      }
+    }
+  }
+}

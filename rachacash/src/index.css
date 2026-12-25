@@ -1,0 +1,190 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --rc-bg: #ffffff;
+    --rc-surface: #f4f4f5;
+    --rc-surface-elevated: #ffffff;
+    --rc-border: #e4e4e7;
+    --rc-border-subtle: #ececef;
+    --rc-text: #09090b;
+    --rc-text-muted: #52525b;
+    --rc-text-subtle: #71717a;
+
+    --rc-accent: #10b981;
+    --rc-accent-strong: #059669;
+    --rc-accent-soft: rgba(16, 185, 129, 0.12);
+    --rc-accent-text: #047857;
+    --rc-accent-fg: #ffffff;
+
+    --rc-streak: #f59e0b;
+    --rc-streak-soft: rgba(245, 158, 11, 0.12);
+    --rc-streak-text: #b45309;
+
+    --rc-glow-1: rgba(16, 185, 129, 0.08);
+    --rc-glow-2: rgba(245, 158, 11, 0.05);
+  }
+
+  .dark {
+    --rc-bg: #09090b;
+    --rc-surface: #18181b;
+    --rc-surface-elevated: #1f1f23;
+    --rc-border: #27272a;
+    --rc-border-subtle: #202024;
+    --rc-text: #fafafa;
+    --rc-text-muted: #a1a1aa;
+    --rc-text-subtle: #71717a;
+
+    --rc-accent: #10b981;
+    --rc-accent-strong: #059669;
+    --rc-accent-soft: rgba(16, 185, 129, 0.14);
+    --rc-accent-text: #34d399;
+    --rc-accent-fg: #052e16;
+
+    --rc-streak: #f59e0b;
+    --rc-streak-soft: rgba(245, 158, 11, 0.14);
+    --rc-streak-text: #fbbf24;
+
+    --rc-glow-1: rgba(16, 185, 129, 0.13);
+    --rc-glow-2: rgba(245, 158, 11, 0.07);
+  }
+
+  /* Pro Theme: Modo Lujo Dorado */
+  :root[data-theme-style="gold"] {
+    --rc-bg: #fffdf8;
+    --rc-surface: #f7f1e3;
+    --rc-surface-elevated: #ffffff;
+    --rc-border: #e7dcc2;
+    --rc-border-subtle: #efe6d2;
+    --rc-text: #1c1917;
+    --rc-text-muted: #57534e;
+    --rc-text-subtle: #78716c;
+
+    --rc-accent: #b8860b;
+    --rc-accent-strong: #966c06;
+    --rc-accent-soft: rgba(212, 175, 55, 0.16);
+    --rc-accent-text: #8a6405;
+    --rc-accent-fg: #ffffff;
+
+    --rc-streak: #d97706;
+    --rc-streak-soft: rgba(217, 119, 6, 0.14);
+    --rc-streak-text: #92400e;
+
+    --rc-glow-1: rgba(212, 175, 55, 0.14);
+    --rc-glow-2: rgba(245, 158, 11, 0.08);
+  }
+
+  .dark[data-theme-style="gold"] {
+    --rc-bg: #0a0907;
+    --rc-surface: #16130e;
+    --rc-surface-elevated: #1e1a13;
+    --rc-border: #2e2618;
+    --rc-border-subtle: #241e13;
+    --rc-text: #fcf8ee;
+    --rc-text-muted: #b6aa92;
+    --rc-text-subtle: #857a65;
+
+    --rc-accent: #eab308;
+    --rc-accent-strong: #ca8a04;
+    --rc-accent-soft: rgba(234, 179, 8, 0.15);
+    --rc-accent-text: #facc15;
+    --rc-accent-fg: #1a1302;
+
+    --rc-streak: #f59e0b;
+    --rc-streak-soft: rgba(245, 158, 11, 0.16);
+    --rc-streak-text: #fbbf24;
+
+    --rc-glow-1: rgba(234, 179, 8, 0.16);
+    --rc-glow-2: rgba(217, 119, 6, 0.09);
+  }
+
+  /* Pro Theme: Modo Cyberpunk */
+  :root[data-theme-style="cyber"] {
+    --rc-bg: #f6f8fc;
+    --rc-surface: #eaeff8;
+    --rc-surface-elevated: #ffffff;
+    --rc-border: #d5deef;
+    --rc-border-subtle: #e2e8f5;
+    --rc-text: #0f172a;
+    --rc-text-muted: #475569;
+    --rc-text-subtle: #64748b;
+
+    --rc-accent: #0891b2;
+    --rc-accent-strong: #0e7490;
+    --rc-accent-soft: rgba(6, 182, 212, 0.12);
+    --rc-accent-text: #0e7490;
+    --rc-accent-fg: #ffffff;
+
+    --rc-streak: #c026d3;
+    --rc-streak-soft: rgba(192, 38, 211, 0.12);
+    --rc-streak-text: #a21caf;
+
+    --rc-glow-1: rgba(6, 182, 212, 0.11);
+    --rc-glow-2: rgba(217, 70, 239, 0.08);
+  }
+
+  .dark[data-theme-style="cyber"] {
+    --rc-bg: #07060d;
+    --rc-surface: #12101f;
+    --rc-surface-elevated: #181529;
+    --rc-border: #2a2444;
+    --rc-border-subtle: #201b36;
+    --rc-text: #f4f3ff;
+    --rc-text-muted: #a6a0c8;
+    --rc-text-subtle: #787299;
+
+    --rc-accent: #22d3ee;
+    --rc-accent-strong: #06b6d4;
+    --rc-accent-soft: rgba(34, 211, 238, 0.15);
+    --rc-accent-text: #67e8f9;
+    --rc-accent-fg: #041d24;
+
+    --rc-streak: #e879f9;
+    --rc-streak-soft: rgba(232, 121, 249, 0.14);
+    --rc-streak-text: #f0abfc;
+
+    --rc-glow-1: rgba(34, 211, 238, 0.15);
+    --rc-glow-2: rgba(217, 70, 239, 0.12);
+  }
+
+  html {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--rc-bg);
+    color: var(--rc-text);
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--rc-bg);
+    color: var(--rc-text);
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.rc-card {
+  background-color: var(--rc-surface);
+  border: 1px solid var(--rc-border);
+}
+
+.rc-card-elevated {
+  background-color: var(--rc-surface-elevated);
+  border: 1px solid var(--rc-border);
+}
+
+.rc-hero-glow {
+  background-image:
+    radial-gradient(640px circle at 18% 0%, var(--rc-glow-1), transparent 65%),
+    radial-gradient(520px circle at 92% 100%, var(--rc-glow-2), transparent 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

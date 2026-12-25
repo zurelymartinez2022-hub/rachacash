@@ -1,0 +1,227 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account preferences and Pro status stored under /users/{userId}.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified Google account email (PII restricted to owner)."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Display name from Google Auth."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["dark", "light"],
+          "maxLength": 10,
+          "description": "Preferred light or dark mode."
+        },
+        "themeStyle": {
+          "type": "string",
+          "enum": ["standard", "gold", "cyber"],
+          "maxLength": 16,
+          "description": "Preferred visual theme palette."
+        },
+        "isPro": {
+          "type": "boolean",
+          "description": "Whether the user has unlocked Pro features."
+        },
+        "proActivatedAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "ISO timestamp string when Pro was activated (optional)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "themeMode",
+        "themeStyle",
+        "isPro",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HabitCounter": {
+      "title": "HabitCounter",
+      "description": "A user habit streak counter and weekly CLP spend tracker.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Counter document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Human-readable name of the habit being avoided."
+        },
+        "presetKey": {
+          "type": "string",
+          "enum": ["delivery", "cigarros", "alcohol", "cafe", "compras", "apuestas", "custom"],
+          "maxLength": 20,
+          "description": "Preset category identifier."
+        },
+        "weeklySpendCLP": {
+          "type": "number",
+          "description": "Weekly spend in Chilean Pesos (500 to 50000000)."
+        },
+        "startedAt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 64,
+          "description": "ISO timestamp when the current streak began."
+        },
+        "bestStreakMs": {
+          "type": "number",
+          "description": "Longest previous streak duration in milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when counter was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when counter was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "presetKey",
+        "weeklySpendCLP",
+        "startedAt",
+        "bestStreakMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RelapseRecord": {
+      "title": "RelapseRecord",
+      "description": "Historical record saved when a user resets a habit counter.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Relapse document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "counterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent counter document ID."
+        },
+        "habitName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Name of the habit at reset time."
+        },
+        "startedAt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 64,
+          "description": "ISO timestamp when that streak started."
+        },
+        "endedAt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 64,
+          "description": "ISO timestamp when that streak ended."
+        },
+        "durationMs": {
+          "type": "number",
+          "description": "Duration of the ended streak in milliseconds."
+        },
+        "savedCLP": {
+          "type": "number",
+          "description": "Total CLP saved during that streak."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional user reflection note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when relapse record was created."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "counterId",
+        "habitName",
+        "startedAt",
+        "endedAt",
+        "durationMs",
+        "savedCLP",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private profile and preferences belonging strictly to {userId}."
+    },
+    "/users/{userId}/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/HabitCounter" },
+      "description": "Habit streak counters owned by {userId}."
+    },
+    "/users/{userId}/counters/{counterId}/relapses/{relapseId}": {
+      "schema": { "$ref": "#/entities/RelapseRecord" },
+      "description": "Historical relapse records nested beneath each habit counter."
+    }
+  }
+}
